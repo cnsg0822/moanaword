@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Ocean Word Adventure</title>
+<style>
+:root{
+  --navy:#123153;
+  --ocean:#1f8fd1;
+  --sea:#3dc3e6;
+  --foam:#e8fbff;
+  --sand:#ffe3a6;
+  --coral:#ff8d7a;
+  --leaf:#1fb58c;
+  --sun:#ffd25e;
+  --lava:#ff6a52;
+  --white:#fff;
+  --text:#123153;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  margin:0;
+  font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif;
+  background:linear-gradient(180deg,#6fe5ff 0%,#34bdf0 28%,#2c98d4 55%,#1f7bb9 100%);
+  color:#fff;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+#app{max-width:1100px;margin:0 auto;padding:10px;}
+.topbar{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin-bottom:10px;
+}
+.stat{
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35);
+  backdrop-filter:blur(6px);
+  border-radius:16px;
+  padding:8px 4px;
+  text-align:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.12);
+}
+.stat b{display:block;font-size:22px;font-weight:1000;}
+.stat span{font-size:11px;opacity:.95;}
+.game-shell{
+  position:relative;
+  min-height:760px;
+  border-radius:28px;
+  overflow:hidden;
+  border:3px solid rgba(255,255,255,.34);
+  box-shadow:0 24px 60px rgba(0,0,0,.22);
+  background:
+    radial-gradient(circle at 85% 14%,rgba(255,233,130,.9) 0 60px,transparent 62px),
+    linear-gradient(180deg,#79e7ff 0%,#2bc4ef 28%,#2d9bd9 58%,#45b7d2 58%,#80e1ef 72%,#ffe7ae 73%,#ffe1a0 100%);
+}
+.sun{
+  position:absolute;right:70px;top:52px;width:92px;height:92px;border-radius:50%;
+  background:radial-gradient(circle,#fff2a4 0%,#ffd45e 55%,#ffbd3e 100%);
+  box-shadow:0 0 40px rgba(255,221,130,.75);
+}
+.cloud{
+  position:absolute;height:28px;border-radius:30px;background:rgba(255,255,255,.8);
+  animation:drift 18s linear infinite;
+}
+.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%;}
+.cloud:before{width:34px;height:34px;left:9px;top:-15px}
+.cloud:after{width:42px;height:42px;left:28px;top:-20px}
+.cloud.c1{width:110px;left:-20px;top:78px;animation-duration:20s}
+.cloud.c2{width:95px;left:25%;top:120px;animation-duration:24s}
+.cloud.c3{width:120px;left:70%;top:98px;animation-duration:28s}
+@keyframes drift{to{transform:translateX(1180px)}}
+.island{
+  position:absolute;left:6%;bottom:210px;width:260px;height:110px;
+  background:radial-gradient(ellipse at center,#2ca266 0%,#17734e 70%);
+  border-radius:50%;
+  filter:blur(.2px);
+}
+.palm,.palm2{
+  position:absolute;bottom:255px;left:110px;width:14px;height:140px;background:linear-gradient(#89613a,#6e4622);
+  border-radius:18px;transform:rotate(-12deg);box-shadow:0 3px 0 rgba(0,0,0,.1);
+}
+.palm2{left:150px;height:120px;transform:rotate(11deg);}
+.leaf{position:absolute;width:90px;height:24px;background:linear-gradient(90deg,#1dd39c,#149f73);border-radius:0 100% 0 100%;transform-origin:left center;}
+.l1{left:85px;bottom:382px;transform:rotate(-28deg)}
+.l2{left:90px;bottom:365px;transform:rotate(3deg)}
+.l3{left:86px;bottom:348px;transform:rotate(28deg)}
+.l4{left:126px;bottom:352px;transform:rotate(-24deg)}
+.l5{left:127px;bottom:338px;transform:rotate(6deg)}
+.canoe{
+  position:absolute;right:7%;bottom:170px;width:180px;height:56px;
+  background:linear-gradient(#925530,#6d3f20);border-radius:18px 18px 45px 45px;
+  box-shadow:inset 0 -8px 0 rgba(255,255,255,.1);
+}
+.canoe:before{
+  content:"";position:absolute;left:70px;bottom:36px;width:3px;height:68px;background:#6d3f20;
+}
+.canoe:after{
+  content:"";position:absolute;left:73px;bottom:60px;border-left:48px solid #fff6d9;border-top:26px solid transparent;border-bottom:26px solid transparent;
+}
+.wave,.wave2,.wave3{
+  position:absolute;left:0;right:0;height:76px;background:
+    radial-gradient(circle at 24px 10px,#e7fbff 0 12px,transparent 13px) 0 0/58px 20px repeat-x,
+    linear-gradient(#4bc7e5,#2da2d5);
+  bottom:96px;opacity:.95;
+}
+.wave2{bottom:58px;opacity:.75;transform:scaleX(-1)}
+.wave3{bottom:0;height:70px;background:
+    radial-gradient(circle at 22px 10px,#e7fbff 0 12px,transparent 13px) 0 0/55px 20px repeat-x,
+    linear-gradient(#1d79b7,#195f93);
+}
+.overlay{
+  position:absolute;inset:0;background:rgba(8,28,50,.42);
+}
+.content{
+  position:relative;
+  z-index:2;
+  padding:18px;
+  min-height:760px;
+}
+.mode-banner{
+  display:inline-block;
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.35);
+  padding:8px 14px;
+  border-radius:999px;
+  font-weight:900;
+  margin-bottom:12px;
+}
+.stage-title{
+  font-size:clamp(28px,5vw,48px);
+  font-weight:1000;
+  text-shadow:0 3px 10px rgba(0,0,0,.16);
+}
+.stage-desc{
+  margin-top:6px;
+  font-size:16px;
+  opacity:.98;
+}
+.main-card{
+  margin:18px auto 0;
+  width:min(94%,760px);
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.36);
+  border-radius:28px;
+  backdrop-filter:blur(9px);
+  box-shadow:0 20px 45px rgba(0,0,0,.14);
+  padding:18px;
+  min-height:440px;
+}
+.prompt{
+  text-align:center;
+  font-size:clamp(22px,4vw,36px);
+  font-weight:1000;
+  color:#fff;
+  margin:4px 0 10px;
+}
+.subprompt{
+  text-align:center;
+  font-size:16px;
+  opacity:.95;
+  margin-bottom:14px;
+}
+.big-emoji{
+  text-align:center;
+  font-size:110px;
+  line-height:1;
+  margin:8px 0 12px;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.16));
+}
+.big-word{
+  text-align:center;
+  font-size:clamp(42px,7vw,68px);
+  font-weight:1000;
+  line-height:1.1;
+  color:#fff;
+  text-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+.pron{
+  text-align:center;
+  margin-top:6px;
+  font-size:18px;
+  font-weight:900;
+}
+.options{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:16px;
+}
+.btn{
+  border:0;
+  border-radius:20px;
+  padding:16px 12px;
+  background:#fff;
+  color:var(--text);
+  font-size:22px;
+  font-weight:1000;
+  box-shadow:0 8px 0 #b7e0ed;
+  cursor:pointer;
+  min-height:84px;
+  touch-action:manipulation;
+}
+.btn:active{transform:translateY(5px);box-shadow:0 3px 0 #b7e0ed;}
+.btn.correct{background:linear-gradient(#effff8,#7af1bd);box-shadow:0 8px 0 #2aa36c;}
+.btn.wrong{background:linear-gradient(#fff0ef,#ff9c8e);box-shadow:0 8px 0 #d85d4f;}
+.small{
+  font-size:13px;display:block;margin-top:5px;opacity:.7;font-weight:700;
+}
+.floating-zone{
+  position:relative;
+  min-height:290px;
+  margin-top:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  border-radius:24px;
+  overflow:hidden;
+}
+.float-word{
+  position:absolute;
+  border:0;
+  border-radius:999px;
+  background:linear-gradient(#fff7df,#ffe0a2);
+  color:#173554;
+  padding:14px 18px;
+  font-size:24px;
+  font-weight:1000;
+  box-shadow:0 8px 0 #e3bf73;
+  animation:floaty 3.2s ease-in-out infinite alternate;
+  cursor:pointer;
+}
+@keyframes floaty{to{transform:translateY(-12px) rotate(2deg)}}
+.balloons{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;
+}
+.balloon{
+  border:0;position:relative;padding:18px 10px 54px;min-height:140px;cursor:pointer;
+  border-radius:46% 46% 44% 44%;
+  font-weight:1000;font-size:26px;color:#173554;
+  background:linear-gradient(#fff7f9,#ffd6e3);
+  box-shadow:0 10px 0 #d7a7b3;
+}
+.balloon:nth-child(2){background:linear-gradient(#fefde7,#ffe986);box-shadow:0 10px 0 #cfb54b}
+.balloon:nth-child(3){background:linear-gradient(#eefbff,#aee6ff);box-shadow:0 10px 0 #6ebfdf}
+.balloon:after{
+  content:"";position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);
+  width:2px;height:36px;background:#fff;
+}
+.letter-box{
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0;
+}
+.blank{
+  width:56px;height:64px;border-radius:16px;background:rgba(255,255,255,.85);
+  color:#173554;font-size:32px;font-weight:1000;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 0 #b7e0ed;
+}
+.letters{
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;
+}
+.letter-btn{
+  border:0;border-radius:16px;background:#fff;color:#173554;padding:14px 16px;min-width:56px;
+  font-size:28px;font-weight:1000;box-shadow:0 8px 0 #b7e0ed;cursor:pointer;
+}
+.letter-btn.used{opacity:.35;pointer-events:none;}
+.progress{
+  margin-top:16px;
+  background:rgba(255,255,255,.2);
+  border-radius:999px;height:18px;overflow:hidden;
+}
+.progress > div{
+  height:100%;width:0;background:linear-gradient(90deg,#ffe37d,#7ff0bf);transition:width .3s;
+}
+.message{
+  text-align:center;
+  min-height:34px;
+  margin-top:12px;
+  font-size:18px;
+  font-weight:900;
+}
+.qbar-wrap{
+  margin:12px auto 0;width:min(94%,420px);
+}
+.qbar{
+  height:14px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;
+}
+.qbar > div{
+  height:100%;width:100%;background:linear-gradient(90deg,#ffea8a,#ff8c72);transition:width .1s linear;
+}
+.center{text-align:center;}
+.main-btn{
+  border:0;border-radius:22px;background:linear-gradient(#fff0a8,#ffd24f);
+  color:#173554;font-weight:1000;font-size:24px;padding:16px 28px;cursor:pointer;
+  box-shadow:0 9px 0 #d7a329;
+}
+.main-btn:active{transform:translateY(5px);box-shadow:0 4px 0 #d7a329;}
+.secondary-btn{
+  border:0;border-radius:18px;background:#fff;color:#173554;font-weight:1000;font-size:18px;padding:12px 18px;cursor:pointer;box-shadow:0 8px 0 #b7e0ed;
+}
+.overlay-screen{
+  position:absolute;inset:0;background:rgba(7,31,53,.74);display:flex;align-items:center;justify-content:center;z-index:8;padding:18px;backdrop-filter:blur(7px);
+}
+.panel{
+  width:min(95%,760px);
+  background:linear-gradient(180deg,#0f4368,#1c6694);
+  border-radius:28px;
+  border:1px solid rgba(255,255,255,.28);
+  padding:24px;
+  box-shadow:0 25px 60px rgba(0,0,0,.26);
+}
+.panel h1,.panel h2{margin:0 0 10px;text-align:center;font-size:clamp(28px,6vw,52px)}
+.panel p{line-height:1.7;font-size:16px;text-align:center;opacity:.98}
+.stage-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0;
+}
+.stage-chip{
+  background:rgba(255,255,255,.12);
+  border-radius:18px;padding:14px 10px;text-align:center;font-weight:900;
+}
+.list-box{
+  background:rgba(255,255,255,.12);border-radius:18px;padding:14px 16px;margin-top:14px;
+}
+.list-box ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
+.action-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.review-pill{
+  display:inline-block;background:#fff3be;color:#173554;font-weight:900;padding:8px 12px;border-radius:999px;margin:3px;
+}
+.sound{
+  position:absolute;right:14px;top:14px;z-index:10;border:0;border-radius:14px;background:rgba(255,255,255,.2);color:#fff;padding:10px 14px;font-weight:900;cursor:pointer;
+}
+.starline{
+  font-size:32px;text-align:center;letter-spacing:3px;margin-top:8px;
+}
+
+/* ===== 화려한 여름 바다 애니메이션 ===== */
+.sun{animation:sunPulse 3.2s ease-in-out infinite alternate;}
+@keyframes sunPulse{from{transform:scale(1);box-shadow:0 0 35px rgba(255,221,130,.6)}to{transform:scale(1.1);box-shadow:0 0 75px rgba(255,238,145,.98)}}
+.palm,.palm2{transform-origin:bottom center;animation:palmSway 3s ease-in-out infinite alternate;}
+.palm2{animation-name:palmSway2;animation-delay:.6s;}
+@keyframes palmSway{from{transform:rotate(-15deg)}to{transform:rotate(-7deg)}}
+@keyframes palmSway2{from{transform:rotate(7deg)}to{transform:rotate(16deg)}}
+.leaf{animation:leafFlutter 2s ease-in-out infinite alternate;}
+@keyframes leafFlutter{to{filter:brightness(1.15);scale:1.04}}
+.canoe{animation:canoeBob 2.1s ease-in-out infinite;}
+@keyframes canoeBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.wave{animation:waveMove 3.8s linear infinite}.wave2{animation:waveMoveReverse 5.2s linear infinite}.wave3{animation:waveMove 6.8s linear infinite}
+@keyframes waveMove{to{background-position:58px 0,0 0}}
+@keyframes waveMoveReverse{to{background-position:-58px 0,0 0}}
+.main-card{animation:cardFloat 3s ease-in-out infinite alternate;}
+@keyframes cardFloat{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.stage-title{animation:titleGlow 2.3s ease-in-out infinite alternate;}
+@keyframes titleGlow{from{text-shadow:0 3px 10px rgba(0,0,0,.16)}to{text-shadow:0 0 15px rgba(255,255,255,.9),0 4px 14px rgba(0,0,0,.22)}}
+.ocean-rider{position:absolute;left:4%;bottom:128px;z-index:6;font-size:52px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25));transition:left .65s cubic-bezier(.2,.8,.3,1.25);animation:riderBob 1.4s ease-in-out infinite;}
+@keyframes riderBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+.dolphin{position:absolute;z-index:4;font-size:42px;opacity:.78;animation:dolphinSwim 10s linear infinite;}
+.d1{left:-70px;bottom:185px}.d2{left:-140px;bottom:245px;animation-duration:14s;animation-delay:4s;transform:scale(.75)}
+@keyframes dolphinSwim{0%{translate:0 0;rotate:-8deg}45%{translate:560px -55px;rotate:10deg}55%{translate:670px -10px;rotate:-15deg}100%{translate:1250px 0;rotate:5deg}}
+.btn,.balloon,.float-word,.letter-btn{transition:transform .18s ease,filter .18s ease,opacity .18s ease;}
+.btn:hover,.balloon:hover,.float-word:hover,.letter-btn:hover{transform:translateY(-4px) scale(1.035);filter:brightness(1.06)}
+.answer-pop{animation:answerPop .5s cubic-bezier(.2,.85,.28,1.25) both;animation-delay:var(--delay,0s)}
+@keyframes answerPop{0%{transform:translateY(22px) scale(.75);opacity:0}75%{transform:translateY(-4px) scale(1.06);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+.question-in{animation:questionIn .48s ease both}
+@keyframes questionIn{0%{transform:translateX(35px);opacity:0}100%{transform:translateX(0);opacity:1}}
+.stage-enter{animation:stageEnter .7s cubic-bezier(.18,.85,.28,1.18) both}
+@keyframes stageEnter{0%{transform:translateY(45px) scale(.92);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+.correct-burst,.wrong-splash,.stage-fireworks{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.correct-burst i,.wrong-splash i,.stage-fireworks i{position:absolute;left:50%;top:50%;font-style:normal;animation:particleFly .95s ease-out forwards}
+@keyframes particleFly{from{transform:translate(-50%,-50%) scale(.35);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.3);opacity:0}}
+.screen-shake{animation:screenShake .4s ease}
+@keyframes screenShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+.flash-good{animation:flashGood .5s ease}
+@keyframes flashGood{0%{box-shadow:inset 0 0 0 rgba(111,255,190,0)}50%{box-shadow:inset 0 0 100px rgba(111,255,190,.72)}100%{box-shadow:inset 0 0 0 rgba(111,255,190,0)}}
+.boss-pulse{animation:bossPulse 1s ease-in-out infinite alternate}
+@keyframes bossPulse{from{transform:scale(1);filter:drop-shadow(0 0 0 rgba(255,111,84,0))}to{transform:scale(1.05);filter:drop-shadow(0 0 20px rgba(255,111,84,.95))}}
+.pron-feedback{text-align:center;margin-top:12px;font-size:20px;font-weight:1000;color:#fff4af;min-height:28px;text-shadow:0 2px 7px rgba(0,0,0,.3)}
+.pron-feedback.show{animation:feedbackPop .42s cubic-bezier(.2,.9,.25,1.25)}
+@keyframes feedbackPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.hidden-pron{display:none!important}
+.option-disabled{pointer-events:none}
+
+
+.sparkles{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+.spark{
+  position:absolute;width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 25%,#ffe36e 30% 55%,transparent 60%);
+  animation:sparkFly .9s ease-out forwards;
+  filter:drop-shadow(0 0 6px #fff1a8);
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(220deg)}
+}
+.combo-flash{
+  position:absolute;left:50%;top:43%;transform:translate(-50%,-50%) scale(.5);
+  z-index:9;font-size:clamp(34px,7vw,76px);font-weight:1000;color:#fff4a1;
+  text-shadow:0 5px 0 #b06d00,0 12px 25px rgba(0,0,0,.38);
+  opacity:0;pointer-events:none;text-align:center;
+}
+.combo-flash.show{animation:comboBoom 1s ease both}
+@keyframes comboBoom{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-8deg)}
+  28%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(3deg)}
+  72%{opacity:1;transform:translate(-50%,-58%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-78%) scale(.9)}
+}
+.correct-burst{
+  position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);
+  z-index:10;font-size:clamp(28px,5vw,52px);font-weight:1000;color:#fff;
+  text-shadow:0 4px 0 #16896d,0 9px 18px rgba(0,0,0,.28);
+  opacity:0;pointer-events:none
+}
+.correct-burst.show{animation:correctPop .85s ease both}
+@keyframes correctPop{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}
+  35%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}
+  100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}
+}
+.canoe-runner{
+  position:absolute;left:-90px;bottom:105px;z-index:6;font-size:62px;
+  filter:drop-shadow(0 8px 5px rgba(0,0,0,.2));pointer-events:none
+}
+.canoe-runner.go{animation:canoeDash 1.1s cubic-bezier(.2,.8,.2,1)}
+@keyframes canoeDash{
+  0%{left:-90px;transform:rotate(-5deg) translateY(0)}
+  35%{transform:rotate(4deg) translateY(-18px)}
+  70%{transform:rotate(-2deg) translateY(5px)}
+  100%{left:110%;transform:rotate(2deg) translateY(-8px)}
+}
+.game-shell.correct-glow{animation:screenGlow .65s ease}
+@keyframes screenGlow{
+  0%,100%{box-shadow:0 24px 60px rgba(0,0,0,.22)}
+  40%{box-shadow:0 0 0 8px rgba(255,239,133,.55),0 0 55px rgba(255,246,162,.95)}
+}
+.game-shell.wrong-shake{animation:screenShake .42s ease}
+@keyframes screenShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-10px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(4px)}
+}
+.wave{animation:waveMove 3.8s ease-in-out infinite alternate}
+.wave2{animation:waveMove2 4.4s ease-in-out infinite alternate}
+.wave3{animation:waveMove 5s ease-in-out infinite alternate}
+@keyframes waveMove{to{transform:translateX(22px) translateY(-5px)}}
+@keyframes waveMove2{to{transform:scaleX(-1) translateX(24px) translateY(5px)}}
+.sun{animation:sunPulse 3.4s ease-in-out infinite alternate}
+@keyframes sunPulse{to{transform:scale(1.08);box-shadow:0 0 68px rgba(255,238,133,.98)}}
+
+@media (max-width:760px){
+  .topbar{grid-template-columns:repeat(4,1fr)}
+  .game-shell{min-height:840px}
+  .content{min-height:840px}
+  .options,.balloons{grid-template-columns:1fr}
+  .main-card{padding:14px;min-height:470px}
+  .big-emoji{font-size:82px}
+  .blank{width:46px;height:54px;font-size:26px}
+  .letter-btn{font-size:24px;min-width:48px;padding:12px}
+  .stage-grid{grid-template-columns:1fr}
+  .canoe{width:140px;right:3%;bottom:176px}
+  .island{width:220px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="stat"><b id="stageNum">1</b><span>스테이지</span></div>
+    <div class="stat"><b id="score">0</b><span>점수</span></div>
+    <div class="stat"><b id="timer">45</b><span>남은 시간</span></div>
+    <div class="stat"><b id="lives">❤️❤️❤️</b><span>목숨</span></div>
+    <div class="stat"><b id="combo">0</b><span>콤보</span></div>
+    <div class="stat"><b id="shield">0</b><span>보호막</span></div>
+    <div class="stat"><b id="stars">0</b><span>별</span></div>
+  </div>
+
+  <div class="game-shell">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="island"></div>
+    <div class="palm"></div>
+    <div class="palm2"></div>
+    <div class="leaf l1"></div><div class="leaf l2"></div><div class="leaf l3"></div><div class="leaf l4"></div><div class="leaf l5"></div>
+    <div class="canoe"></div><div class="ocean-rider" id="oceanRider">🛶</div><div class="dolphin d1">🐬</div><div class="dolphin d2">🐬</div>
+    <div class="wave"></div><div class="wave2"></div><div class="wave3"></div>
+    <div class="overlay"></div>
+    <button class="sound" id="soundBtn">🔊 소리 켬</button>
+    <div class="sparkles" id="sparkles"></div>
+    <div class="combo-flash" id="comboFlash"></div>
+    <div class="canoe-runner" id="canoeRunner">🛶</div>
+    <div class="correct-burst" id="correctBurst">✨ 정답! ✨</div>
+
+    <div class="content">
+      <div class="mode-banner" id="modeBanner">Ocean Word Adventure</div>
+      <div class="stage-title" id="stageTitle">여름 바다 단어 모험</div>
+      <div class="stage-desc" id="stageDesc">가사를 배우기 전에 단어를 재미있게 익혀 보세요.</div>
+
+      <div class="main-card stage-enter">
+        <div id="gameArea"></div>
+      </div>
+
+      <div class="progress"><div id="stageProgress"></div></div>
+      <div class="message" id="message"></div>
+    </div>
+
+    <div class="overlay-screen" id="startScreen">
+      <div class="panel">
+        <h1>🌺 Ocean Word Adventure</h1>
+        <p>
+          모아나 같은 <b>여름 바다 모험 분위기</b>로 만든<br>
+          터치형 영어 단어 게임입니다.<br>
+          30개 단어를 <b>6개씩 5스테이지</b>로 배우고, 마지막 보스전에 도전하세요!<br><small>문제 중에는 한글 발음 힌트가 보이지 않으며, 정답 확인 뒤에만 나타납니다.</small>
+        </p>
+        <div class="stage-grid">
+          <div class="stage-chip">1단계<br>그림 보고 고르기</div>
+          <div class="stage-chip">2단계<br>단어 잡기</div>
+          <div class="stage-chip">3단계<br>듣고 풍선 터뜨리기</div>
+          <div class="stage-chip">4단계<br>철자 다리 건너기</div>
+          <div class="stage-chip">5단계<br>속도 퀴즈</div>
+          <div class="stage-chip">최종 보스전<br>종합 미션</div>
+        </div>
+        <div class="list-box">
+          <b>아이템 & 콤보</b>
+          <ul>
+            <li>3콤보: 점수 보너스 +100</li>
+            <li>5콤보: 보호막 1개 획득</li>
+            <li>7콤보: 시간 +3초</li>
+          </ul>
+        </div>
+        <div class="action-row">
+          <button class="main-btn" id="startBtn">모험 시작!</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay-screen" id="modalScreen" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+const WORDS = [
+  {w:"water", m:"물", p:"워터", emoji:"💧"},
+  {w:"sea", m:"바다", p:"씨", emoji:"🌊"},
+  {w:"sky", m:"하늘", p:"스카이", emoji:"☁️"},
+  {w:"island", m:"섬", p:"아일랜드", emoji:"🏝️"},
+  {w:"wind", m:"바람", p:"윈드", emoji:"💨"},
+  {w:"sail", m:"돛", p:"세일", emoji:"⛵"},
+
+  {w:"path", m:"길, 오솔길", p:"패스", emoji:"🛤️"},
+  {w:"road", m:"도로, 길", p:"로드", emoji:"🛣️"},
+  {w:"trail", m:"오솔길, 자취", p:"트레일", emoji:"🥾"},
+  {w:"place", m:"장소", p:"플레이스", emoji:"📍"},
+  {w:"edge", m:"가장자리", p:"에지", emoji:"🪨"},
+  {w:"line", m:"선", p:"라인", emoji:"➖"},
+
+  {w:"call", m:"부르다", p:"콜", emoji:"📣"},
+  {w:"come", m:"오다", p:"컴", emoji:"➡️"},
+  {w:"back", m:"뒤로, 다시", p:"백", emoji:"↩️"},
+  {w:"turn", m:"돌다, 방향을 바꾸다", p:"턴", emoji:"↪️"},
+  {w:"cross", m:"건너다, 가로지르다", p:"크로스", emoji:"🚶"},
+  {w:"try", m:"노력하다, 해보다", p:"트라이", emoji:"💪"},
+
+  {w:"know", m:"알다", p:"노우", emoji:"💡"},
+  {w:"remember", m:"기억하다", p:"리멤버", emoji:"🧠"},
+  {w:"happy", m:"행복한", p:"해피", emoji:"😊"},
+  {w:"strong", m:"강한", p:"스트롱", emoji:"🏋️"},
+  {w:"voice", m:"목소리", p:"보이스", emoji:"🎤"},
+  {w:"light", m:"빛", p:"라이트", emoji:"✨"},
+
+  {w:"daughter", m:"딸", p:"도터", emoji:"👧"},
+  {w:"role", m:"역할", p:"롤", emoji:"🎭"},
+  {w:"pride", m:"자부심", p:"프라이드", emoji:"🏅"},
+  {w:"sing", m:"노래하다", p:"싱", emoji:"🎵"},
+  {w:"song", m:"노래", p:"송", emoji:"🎶"},
+  {w:"deep", m:"깊은", p:"딥", emoji:"🫧"}
+];
+
+const STAGES = [
+  {name:"1단계 · 그림 보고 고르기", mode:"그림 보고 단어 고르기", desc:"그림 힌트를 보고 영어 단어를 골라요.", type:"picture", words:WORDS.slice(0,6), time:45, target:6},
+  {name:"2단계 · 바다 위 단어 잡기", mode:"뜻에 맞는 단어 잡기", desc:"뜻을 보고 알맞은 영어 단어를 터치해요.", type:"catch", words:WORDS.slice(6,12), time:45, target:6},
+  {name:"3단계 · 듣고 풍선 터뜨리기", mode:"발음 듣기", desc:"영어 발음을 듣고 맞는 단어 풍선을 터뜨려요.", type:"listen", words:WORDS.slice(12,18), time:50, target:6},
+  {name:"4단계 · 철자 다리 건너기", mode:"철자 완성", desc:"뜻을 보고 철자를 순서대로 눌러 다리를 건너요.", type:"spell", words:WORDS.slice(18,24), time:55, target:6},
+  {name:"5단계 · 서핑 속도 퀴즈", mode:"속도 퀴즈", desc:"빠르게 영어와 뜻을 연결해요.", type:"speed", words:WORDS.slice(24,30), time:55, target:10},
+  {name:"최종 보스전 · 바다의 수호자", mode:"종합 미션", desc:"전체 30개 단어로 10문제 도전! 8문제 이상 정답이면 승리!", type:"boss", words:WORDS, time:65, target:10}
+];
+
+const $ = id => document.getElementById(id);
+
+let state = {
+  stageIndex:0,
+  score:0,
+  lives:3,
+  combo:0,
+  shield:0,
+  stars:0,
+  highestCombo:0,
+  totalCorrect:0,
+  missed:{},
+  wrongList:[],
+  stageCorrect:0,
+  stageAnswered:0,
+  timeLeft:45,
+  timerInt:null,
+  qInt:null,
+  qTime:0,
+  qTimeMax:0,
+  current:null,
+  currentPool:[],
+  reviewMode:false,
+  soundOn:true
+};
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+function uniqPushWrong(word){
+  state.missed[word.w] = (state.missed[word.w] || 0) + 1;
+  if(!state.wrongList.find(x=>x.w===word.w)) state.wrongList.push(word);
+}
+function speak(text){
+  if(!state.soundOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.78;
+  u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+function beep(ok=true){
+  if(!state.soundOn) return;
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = ok ? "triangle" : "sawtooth";
+    osc.frequency.value = ok ? 650 : 190;
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    osc.start(); osc.stop(ctx.currentTime + 0.28);
+  }catch(e){}
+}
+
+function showPronunciation(word){
+  const pron = document.querySelector(".pron");
+  if(pron) pron.textContent = `${word.w} · ${word.p} · ${word.m}`;
+}
+function makeSparkles(count=24){
+  const layer = $("sparkles");
+  const shell = document.querySelector(".game-shell");
+  const rect = shell.getBoundingClientRect();
+  for(let i=0;i<count;i++){
+    const s = document.createElement("div");
+    s.className = "spark";
+    s.style.left = (35 + Math.random()*30) + "%";
+    s.style.top = (28 + Math.random()*26) + "%";
+    s.style.setProperty("--dx", ((Math.random()-.5)*360) + "px");
+    s.style.setProperty("--dy", ((Math.random()-.5)*250) + "px");
+    layer.appendChild(s);
+    setTimeout(()=>s.remove(), 950);
+  }
+}
+function playCorrectAnimation(word){
+  const shell = document.querySelector(".game-shell");
+  shell.classList.remove("correct-glow");
+  void shell.offsetWidth;
+  shell.classList.add("correct-glow");
+  const burst = $("correctBurst");
+  burst.textContent = `✨ ${word.w}! ✨`;
+  burst.classList.remove("show"); void burst.offsetWidth; burst.classList.add("show");
+  const canoe = $("canoeRunner");
+  canoe.classList.remove("go"); void canoe.offsetWidth; canoe.classList.add("go");
+  makeSparkles(state.combo >= 5 ? 42 : 24);
+  if(state.combo >= 3){
+    const flash = $("comboFlash");
+    flash.textContent = `🔥 ${state.combo} COMBO!`;
+    flash.classList.remove("show"); void flash.offsetWidth; flash.classList.add("show");
+  }
+}
+function playWrongAnimation(){
+  const shell = document.querySelector(".game-shell");
+  shell.classList.remove("wrong-shake");
+  void shell.offsetWidth;
+  shell.classList.add("wrong-shake");
+}
+
+
+function disableQuiz(area){ area.querySelectorAll("button").forEach(b=>b.classList.add("option-disabled")); }
+function animateQuestion(area){ area.classList.remove("question-in"); void area.offsetWidth; area.classList.add("question-in"); }
+function particleBurst(type="good"){
+  const shell=document.querySelector(".game-shell");
+  const layer=document.createElement("div"); layer.className=type==="good"?"correct-burst":"wrong-splash";
+  const icons=type==="good"?["✨","🌺","⭐","🐚","💎","🌈"]:["💦","🌊","🫧","💧"];
+  for(let i=0;i<20;i++){const p=document.createElement("i");p.textContent=icons[i%icons.length];const a=Math.PI*2*i/20+Math.random()*.35;const d=90+Math.random()*190;p.style.setProperty("--x",Math.cos(a)*d+"px");p.style.setProperty("--y",Math.sin(a)*d+"px");p.style.setProperty("--r",(Math.random()*620-310)+"deg");p.style.fontSize=(19+Math.random()*24)+"px";layer.appendChild(p)}
+  shell.appendChild(layer); setTimeout(()=>layer.remove(),1050);
+}
+function celebrateStage(){
+  const shell=document.querySelector(".game-shell");const layer=document.createElement("div");layer.className="stage-fireworks";const icons=["🌺","✨","⭐","🌈","🐚","🥥","🌴"];
+  for(let i=0;i<36;i++){const p=document.createElement("i");p.textContent=icons[i%icons.length];const a=Math.PI*2*i/36+Math.random()*.3;const d=130+Math.random()*280;p.style.setProperty("--x",Math.cos(a)*d+"px");p.style.setProperty("--y",Math.sin(a)*d+"px");p.style.setProperty("--r",(Math.random()*760-380)+"deg");p.style.fontSize=(18+Math.random()*25)+"px";layer.appendChild(p)}
+  shell.appendChild(layer); setTimeout(()=>layer.remove(),1150);
+}
+function animateGood(){const shell=document.querySelector(".game-shell");shell.classList.remove("flash-good");void shell.offsetWidth;shell.classList.add("flash-good");particleBurst("good")}
+function animateWrong(){const shell=document.querySelector(".game-shell");shell.classList.remove("screen-shake");void shell.offsetWidth;shell.classList.add("screen-shake");particleBurst("wrong")}
+function revealPron(word){const box=document.getElementById("pronFeedback");if(box){box.textContent=`🔊 ${word.w} · ${word.p}`;box.classList.remove("show");void box.offsetWidth;box.classList.add("show")}speak(word.w)}
+
+function updateHUD(){
+  $("stageNum").textContent = state.reviewMode ? "복수전" : (state.stageIndex + 1);
+  $("score").textContent = state.score;
+  $("timer").textContent = state.timeLeft;
+  $("lives").textContent = "❤️".repeat(Math.max(0,state.lives)) + "🖤".repeat(Math.max(0,3-state.lives));
+  $("combo").textContent = state.combo;
+  $("shield").textContent = state.shield;
+  $("stars").textContent = state.stars;
+}
+function setMessage(text){ $("message").textContent = text; }
+function progressNow(){
+  const stage = getCurrentStage();
+  let pct = 0;
+  if(stage.target>0) pct = Math.min(100, (state.stageAnswered / stage.target) * 100);
+  $("stageProgress").style.width = pct + "%"; const rider=$("oceanRider"); if(rider) rider.style.left=(4 + pct*0.78)+"%";
+}
+function getCurrentStage(){
+  if(state.reviewMode){
+    return {name:"복수전", mode:"틀린 단어 다시 도전", desc:"자주 틀린 단어만 다시 풀어요.", type:"review", words:state.wrongList, time:45, target:Math.min(10,state.wrongList.length)};
+  }
+  return STAGES[state.stageIndex];
+}
+function clearTimers(){
+  clearInterval(state.timerInt);
+  clearInterval(state.qInt);
+  state.timerInt = null;
+  state.qInt = null;
+}
+function startMainTimer(){
+  clearInterval(state.timerInt);
+  state.timerInt = setInterval(()=>{
+    state.timeLeft--;
+    updateHUD();
+    if(state.timeLeft <= 0){
+      clearTimers();
+      timeoutQuestion();
+    }
+  }, 1000);
+}
+function startQuestionTimer(sec){
+  state.qTime = sec;
+  state.qTimeMax = sec;
+  renderQBar();
+  clearInterval(state.qInt);
+  state.qInt = setInterval(()=>{
+    state.qTime = Math.max(0, state.qTime - 0.1);
+    renderQBar();
+    if(state.qTime <= 0){
+      clearInterval(state.qInt);
+      timeoutQuestion();
+    }
+  }, 100);
+}
+function stopQuestionTimer(){
+  clearInterval(state.qInt);
+  state.qTime = 0;
+  renderQBar();
+}
+function renderQBar(){
+  const area = $("qbarInner");
+  if(area){
+    if(state.qTimeMax <= 0){ area.style.width = "0%"; }
+    else area.style.width = ((state.qTime / state.qTimeMax) * 100) + "%";
+  }
+}
+
+function comboRewards(){
+  if(state.combo > state.highestCombo) state.highestCombo = state.combo;
+  if(state.combo > 0 && state.combo % 3 === 0){
+    state.score += 100;
+    setMessage("🔥 3콤보! 점수 보너스 +100");
+  }
+  if(state.combo > 0 && state.combo % 5 === 0){
+    state.shield += 1;
+    setMessage("🛡️ 5콤보! 보호막 +1");
+  }
+  if(state.combo > 0 && state.combo % 7 === 0){
+    state.timeLeft += 3;
+    setMessage("⏰ 7콤보! 시간 +3초");
+  }
+}
+function rewardCorrect(word){
+  state.stageCorrect++; state.stageAnswered++; state.totalCorrect++; state.combo++;
+  state.score += 100 + Math.max(0, state.combo - 1) * 10;
+  comboRewards(); updateHUD(); progressNow(); beep(true); animateGood(); revealPron(word);
+}
+function penaltyWrong(word, reasonText){
+  state.stageAnswered++; if(word) uniqPushWrong(word);
+  if(state.shield > 0){state.shield--;setMessage("🛡️ 보호막이 막아줬어요!");}
+  else{state.lives--;setMessage(reasonText || "앗! 다시 도전!");}
+  state.combo=0; updateHUD(); progressNow(); beep(false); animateWrong(); if(word) revealPron(word);
+  if(state.lives <= 0){gameOver("목숨을 모두 사용했어요!");}
+}
+function nextAfterDelay(ms=700){
+  setTimeout(()=>{
+    const stage = getCurrentStage();
+    if(state.lives <= 0) return;
+    if(state.reviewMode){
+      if(state.stageAnswered >= stage.target) return endStage();
+      return loadQuestion();
+    }
+    if(stage.type === "boss"){
+      if(state.stageAnswered >= stage.target) return endStage();
+      return loadQuestion();
+    }
+    if(stage.type === "speed"){
+      if(state.stageAnswered >= stage.target) return endStage();
+      return loadQuestion();
+    }
+    if(state.stageAnswered >= stage.target) return endStage();
+    loadQuestion();
+  }, ms);
+}
+function timeoutQuestion(){
+  const stage = getCurrentStage();
+  stopQuestionTimer();
+  if(stage.type === "speed" || stage.type === "boss"){
+    penaltyWrong(state.current, "⏱ 시간이 다 됐어요!");
+    nextAfterDelay(700);
+  }else{
+    endStage();
+  }
+}
+
+function showStart(){
+  $("startScreen").style.display = "flex";
+}
+function hideStart(){ $("startScreen").style.display = "none"; }
+
+function showModal(html){
+  const modal = $("modalScreen");
+  modal.innerHTML = html;
+  modal.style.display = "flex";
+}
+function hideModal(){
+  $("modalScreen").style.display = "none";
+  $("modalScreen").innerHTML = "";
+}
+
+function startGame(){
+  state = {
+    stageIndex:0, score:0, lives:3, combo:0, shield:0, stars:0,
+    highestCombo:0, totalCorrect:0, missed:{}, wrongList:[],
+    stageCorrect:0, stageAnswered:0, timeLeft:45, timerInt:null, qInt:null, qTime:0, qTimeMax:0,
+    current:null, currentPool:[], reviewMode:false, soundOn:state.soundOn
+  };
+  hideStart();
+  startStageIntro();
+}
+
+function startStageIntro(){
+  clearTimers();
+  const stage = getCurrentStage();
+  updateHUD();
+  showModal(`
+    <div class="panel">
+      <h2>${stage.name}</h2>
+      <p><b>${stage.mode}</b><br>${stage.desc}</p>
+      <div class="list-box">
+        <div><b>이번 스테이지 단어</b></div>
+        <div style="margin-top:8px;">
+          ${stage.words.slice(0, 10).map(w=>`<span class="review-pill">${w.w}</span>`).join("")}
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="main-btn" onclick="startStage()">시작하기</button>
+      </div>
+    </div>
+  `);
+}
+window.startStage = function(){
+  hideModal();
+  const stage = getCurrentStage();
+  state.stageCorrect = 0;
+  state.stageAnswered = 0;
+  state.timeLeft = stage.time;
+  state.currentPool = shuffle(stage.words);
+  if(stage.type === "speed"){
+    const review = shuffle(WORDS.slice(0,24)).slice(0,4);
+    state.currentPool = shuffle([...stage.words, ...review]).slice(0, 10);
+  }
+  if(stage.type === "boss"){
+    state.currentPool = shuffle(WORDS).slice(0,10);
+  }
+  if(stage.type === "review"){
+    state.currentPool = shuffle(stage.words).slice(0, stage.target);
+  }
+  $("modeBanner").textContent = stage.mode;
+  $("stageTitle").textContent = stage.name;
+  $("stageDesc").textContent = stage.desc;
+  updateHUD();
+  progressNow();
+  setMessage("출발!");
+  startMainTimer();
+  loadQuestion();
+}
+
+function loadQuestion(){
+  stopQuestionTimer();
+  const stage = getCurrentStage();
+  const area = $("gameArea");
+  progressNow(); animateQuestion(area);
+
+  if(stage.type === "picture"){
+    state.current = stage.words[state.stageAnswered];
+    renderPicture(area, state.current);
+  } else if(stage.type === "catch"){
+    state.current = stage.words[state.stageAnswered];
+    renderCatch(area, state.current, stage.words);
+  } else if(stage.type === "listen"){
+    state.current = stage.words[state.stageAnswered];
+    renderListen(area, state.current, stage.words);
+  } else if(stage.type === "spell"){
+    state.current = stage.words[state.stageAnswered];
+    renderSpell(area, state.current);
+  } else if(stage.type === "speed"){
+    state.current = state.currentPool[state.stageAnswered];
+    renderSpeed(area, state.current);
+  } else if(stage.type === "boss"){
+    state.current = state.currentPool[state.stageAnswered];
+    renderBoss(area, state.current);
+  } else if(stage.type === "review"){
+    state.current = state.currentPool[state.stageAnswered];
+    renderReview(area, state.current);
+  }
+}
+
+function optionSet(correct, pool, count=3){
+  const wrong = shuffle(pool.filter(x=>x.w !== correct.w)).slice(0, count - 1);
+  return shuffle([correct, ...wrong]);
+}
+
+function renderPicture(area, word){
+  const opts=optionSet(word,WORDS,3);
+  area.innerHTML=`
+    <div class="prompt">그림을 보고 알맞은 영어 단어를 고르세요</div>
+    <div class="subprompt">${state.stageAnswered+1} / 6</div>
+    <div class="big-emoji">${word.emoji}</div>
+    <div class="options">${opts.map((o,i)=>`<button class="btn answer-pop" style="--delay:${i*.08}s" data-word="${o.w}">${o.w}</button>`).join("")}</div>
+    <div class="pron-feedback" id="pronFeedback"></div>`;
+  [...area.querySelectorAll(".btn")].forEach(btn=>btn.onclick=()=>{
+    disableQuiz(area); const ok=btn.dataset.word===word.w;
+    if(ok){btn.classList.add("correct");rewardCorrect(word);setMessage(`정답! ${word.w} = ${word.m}`)}
+    else{btn.classList.add("wrong");area.querySelector(`[data-word="${word.w}"]`).classList.add("correct");penaltyWrong(word,`정답은 ${word.w}!`)}
+    nextAfterDelay(900);
+  });
+}
+
+function renderCatch(area, word, pool){
+  const opts=shuffle(pool);
+  area.innerHTML=`<div class="prompt">"${word.m}" 에 해당하는 영어 단어를 잡으세요!</div><div class="subprompt">${state.stageAnswered+1} / 6 · 바다 위의 단어를 터치!</div><div class="floating-zone" id="floatZone"></div><div class="pron-feedback" id="pronFeedback"></div>`;
+  const zone=$("floatZone");
+  opts.forEach((o,idx)=>{const b=document.createElement("button");b.className="float-word answer-pop";b.textContent=o.w;b.style.left=(6+(idx%3)*31+Math.random()*8)+"%";b.style.top=(12+Math.floor(idx/3)*34+Math.random()*8)+"%";b.style.animationDelay=(idx*.12)+"s";b.onclick=()=>{disableQuiz(area);if(o.w===word.w){b.classList.add("correct");rewardCorrect(word);setMessage(`잘했어요! ${word.w}`)}else{b.classList.add("wrong");penaltyWrong(word,`앗! ${word.m}는 ${word.w}`)}nextAfterDelay(900)};zone.appendChild(b)});
+}
+
+function renderListen(area, word, pool){
+  const opts=optionSet(word,pool,3);
+  area.innerHTML=`<div class="prompt">발음을 듣고 맞는 풍선을 터뜨리세요</div><div class="subprompt">${state.stageAnswered+1} / 6</div><div class="center"><button class="secondary-btn" id="speakBtn">🔊 다시 듣기</button></div><div class="balloons">${opts.map((o,i)=>`<button class="balloon answer-pop" style="--delay:${i*.1}s" data-word="${o.w}">${o.w}</button>`).join("")}</div><div class="pron-feedback" id="pronFeedback"></div>`;
+  $("speakBtn").onclick=()=>speak(word.w);setTimeout(()=>speak(word.w),300);
+  [...area.querySelectorAll(".balloon")].forEach(btn=>btn.onclick=()=>{disableQuiz(area);const ok=btn.dataset.word===word.w;if(ok){btn.classList.add("correct");rewardCorrect(word);setMessage(`정답! ${word.w}`)}else{btn.classList.add("wrong");area.querySelector(`[data-word="${word.w}"]`).classList.add("correct");penaltyWrong(word,`정답은 ${word.w}!`)}nextAfterDelay(900)});
+}
+
+function renderSpell(area, word){
+  const letters=shuffle(word.w.toUpperCase().split(""));
+  area.innerHTML=`<div class="prompt">뜻을 보고 철자를 순서대로 눌러 보세요</div><div class="subprompt">${state.stageAnswered+1} / 6 · 뜻: <b>${word.m}</b></div><div class="letter-box" id="blankBox">${word.w.toUpperCase().split("").map(()=>`<div class="blank"></div>`).join("")}</div><div class="letters">${letters.map((ch,idx)=>`<button class="letter-btn answer-pop" style="--delay:${idx*.04}s" data-ch="${ch}" data-idx="${idx}">${ch}</button>`).join("")}</div><div class="pron-feedback" id="pronFeedback"></div>`;
+  const target=word.w.toUpperCase().split("");let pos=0;
+  [...area.querySelectorAll(".letter-btn")].forEach(btn=>btn.onclick=()=>{const ch=btn.dataset.ch;if(ch===target[pos]){btn.classList.add("used");area.querySelectorAll(".blank")[pos].textContent=ch;pos++;if(pos>=target.length){disableQuiz(area);rewardCorrect(word);setMessage(`다리 완성! ${word.w}`);nextAfterDelay(1000)}}else{disableQuiz(area);btn.classList.add("wrong");penaltyWrong(word,"앗! 철자를 다시 확인해요.");nextAfterDelay(1000)}});
+}
+
+function renderSpeed(area, word){
+  const isMeaningToWord=Math.random()<.5;const opts=optionSet(word,WORDS,4);
+  area.innerHTML=`<div class="prompt">5초 안에 맞혀 보세요!</div><div class="subprompt">${state.stageAnswered+1} / 10</div><div class="qbar-wrap"><div class="qbar"><div id="qbarInner"></div></div></div><div class="big-word">${isMeaningToWord?word.m:word.w}</div><div class="options" style="grid-template-columns:repeat(2,1fr);">${opts.map((o,i)=>`<button class="btn answer-pop" style="--delay:${i*.07}s" data-word="${o.w}">${isMeaningToWord?o.w:o.m}</button>`).join("")}</div><div class="pron-feedback" id="pronFeedback"></div>`;
+  startQuestionTimer(5);
+  [...area.querySelectorAll(".btn")].forEach(btn=>btn.onclick=()=>{disableQuiz(area);stopQuestionTimer();const ok=btn.dataset.word===word.w;if(ok){btn.classList.add("correct");rewardCorrect(word);setMessage("정답!")}else{btn.classList.add("wrong");area.querySelector(`[data-word="${word.w}"]`).classList.add("correct");penaltyWrong(word,`정답은 ${isMeaningToWord?word.w:word.m}!`)}nextAfterDelay(900)});
+}
+
+function renderBoss(area, word){
+  const bossType=["meaning","listening","meaning2"][Math.floor(Math.random()*3)];const opts=optionSet(word,WORDS,4);let prompt="",center="",buttons="";
+  if(bossType==="listening"){prompt="🌊 보스전! 발음을 듣고 단어를 찾으세요";center=`<div class="center"><button class="secondary-btn" id="speakBtn">🔊 듣기</button></div>`;buttons=opts.map((o,i)=>`<button class="btn answer-pop" style="--delay:${i*.07}s" data-word="${o.w}">${o.w}</button>`).join("");}
+  else if(bossType==="meaning2"){prompt="🌊 보스전! 뜻에 맞는 영어 단어를 고르세요";center=`<div class="big-word">${word.m}</div>`;buttons=opts.map((o,i)=>`<button class="btn answer-pop" style="--delay:${i*.07}s" data-word="${o.w}">${o.w}</button>`).join("");}
+  else{prompt="🌊 보스전! 영어 단어의 뜻을 고르세요";center=`<div class="big-word">${word.w}</div>`;buttons=opts.map((o,i)=>`<button class="btn answer-pop" style="--delay:${i*.07}s" data-word="${o.w}">${o.m}</button>`).join("");}
+  area.innerHTML=`<div class="prompt boss-pulse">${prompt}</div><div class="subprompt">${state.stageAnswered+1} / 10 · 8문제 이상 정답 필요</div><div class="qbar-wrap"><div class="qbar"><div id="qbarInner"></div></div></div>${center}<div class="options" style="grid-template-columns:repeat(2,1fr);margin-top:20px;">${buttons}</div><div class="pron-feedback" id="pronFeedback"></div>`;
+  if(bossType==="listening"){$("speakBtn").onclick=()=>speak(word.w);setTimeout(()=>speak(word.w),250)}startQuestionTimer(5);
+  [...area.querySelectorAll(".btn")].forEach(btn=>btn.onclick=()=>{disableQuiz(area);stopQuestionTimer();const ok=btn.dataset.word===word.w;if(ok){btn.classList.add("correct");rewardCorrect(word);setMessage("좋아요!")}else{btn.classList.add("wrong");area.querySelector(`[data-word="${word.w}"]`).classList.add("correct");penaltyWrong(word,`정답은 ${word.w}!`)}nextAfterDelay(900)});
+}
+
+function renderReview(area, word){
+  const opts=optionSet(word,WORDS,4);
+  area.innerHTML=`<div class="prompt">복수전! 틀렸던 단어 다시 맞히기</div><div class="subprompt">${state.stageAnswered+1} / ${Math.min(10,state.wrongList.length)}</div><div class="big-word">${word.w}</div><div class="options" style="grid-template-columns:repeat(2,1fr);">${opts.map((o,i)=>`<button class="btn answer-pop" style="--delay:${i*.07}s" data-word="${o.w}">${o.m}</button>`).join("")}</div><div class="pron-feedback" id="pronFeedback"></div>`;
+  [...area.querySelectorAll(".btn")].forEach(btn=>btn.onclick=()=>{disableQuiz(area);const ok=btn.dataset.word===word.w;if(ok){btn.classList.add("correct");rewardCorrect(word);setMessage("복수 성공!")}else{btn.classList.add("wrong");area.querySelector(`[data-word="${word.w}"]`).classList.add("correct");penaltyWrong(word,`정답은 ${word.m}!`)}nextAfterDelay(900)});
+}
+
+function stageStars(){
+  const stage = getCurrentStage();
+  const accuracy = stage.target ? (state.stageCorrect / stage.target) : 0;
+  if(stage.type === "boss"){
+    return state.stageCorrect >= 8 ? 3 : (state.stageCorrect >= 6 ? 2 : 1);
+  }
+  if(accuracy >= 0.95) return 3;
+  if(accuracy >= 0.75) return 2;
+  return 1;
+}
+
+function endStage(){
+  clearTimers(); celebrateStage();
+  const stage = getCurrentStage();
+
+  if(state.reviewMode){
+    return finishGame(true);
+  }
+
+  if(stage.type === "boss"){
+    if(state.stageCorrect >= 8){
+      state.stars += 3;
+      updateHUD();
+      showModal(`
+        <div class="panel">
+          <h2>🏆 보스전 승리!</h2>
+          <p>바다의 수호자를 이겼어요!<br><b>${state.stageCorrect} / 10</b> 정답</p>
+          <div class="starline">⭐ ⭐ ⭐</div>
+          <div class="action-row">
+            <button class="main-btn" onclick="finishGame()">결과 보기</button>
+          </div>
+        </div>
+      `);
+    }else{
+      showModal(`
+        <div class="panel">
+          <h2>🌊 보스전 아쉽다!</h2>
+          <p><b>${state.stageCorrect} / 10</b> 정답이었어요.<br>8문제 이상 맞히면 승리예요!</p>
+          <div class="action-row">
+            <button class="secondary-btn" onclick="retryBoss()">보스전 다시</button>
+            <button class="main-btn" onclick="finishGame()">결과 보기</button>
+          </div>
+        </div>
+      `);
+    }
+    return;
+  }
+
+  const stars = stageStars();
+  state.stars += stars;
+  updateHUD();
+
+  showModal(`
+    <div class="panel">
+      <h2>${stage.name} 완료!</h2>
+      <p>정답 <b>${state.stageCorrect} / ${stage.target}</b><br>별 <b>${stars}개</b> 획득!</p>
+      <div class="starline">${"⭐".repeat(stars)}</div>
+      <div class="action-row">
+        <button class="main-btn" onclick="nextStage()">다음 스테이지</button>
+      </div>
+    </div>
+  `);
+}
+window.nextStage = function(){
+  hideModal();
+  state.stageIndex++;
+  if(state.stageIndex >= STAGES.length){
+    finishGame();
+  }else{
+    startStageIntro();
+  }
+}
+window.retryBoss = function(){
+  hideModal();
+  state.stageCorrect = 0;
+  state.stageAnswered = 0;
+  state.timeLeft = STAGES[5].time;
+  state.currentPool = shuffle(WORDS).slice(0,10);
+  $("modeBanner").textContent = STAGES[5].mode;
+  $("stageTitle").textContent = STAGES[5].name;
+  $("stageDesc").textContent = STAGES[5].desc;
+  updateHUD();
+  progressNow();
+  startMainTimer();
+  loadQuestion();
+}
+
+function gameOver(reason){
+  clearTimers();
+  showModal(`
+    <div class="panel">
+      <h2>💦 게임 오버</h2>
+      <p>${reason}</p>
+      <div class="action-row">
+        <button class="main-btn" onclick="finishGame()">결과 보기</button>
+      </div>
+    </div>
+  `);
+}
+
+window.finishGame = function(fromReview=false){
+  clearTimers();
+  hideModal();
+  const topWrong = Object.entries(state.missed).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const wrongHtml = topWrong.length
+    ? topWrong.map(([w, c])=>`<li><b>${w}</b> · ${WORDS.find(x=>x.w===w)?.m || ""} (${c}번 틀림)</li>`).join("")
+    : `<li>없어요! 아주 잘했어요 👏</li>`;
+
+  showModal(`
+    <div class="panel">
+      <h2>🌺 모험 결과</h2>
+      <p>
+        총점 <b>${state.score}</b>점 · 별 <b>${state.stars}</b>개<br>
+        최고 콤보 <b>${state.highestCombo}</b> · 총 정답 <b>${state.totalCorrect}</b>
+      </p>
+      <div class="list-box">
+        <b>자주 틀린 단어 5개</b>
+        <ul>${wrongHtml}</ul>
+      </div>
+      <div class="list-box">
+        <b>추천</b>
+        <ul>
+          <li>이제 노래 가사를 보면서 해당 단어를 찾아보세요.</li>
+          <li>틀린 단어는 복수전으로 다시 연습하면 더 잘 외워져요.</li>
+        </ul>
+      </div>
+      <div class="action-row">
+        ${state.wrongList.length ? `<button class="secondary-btn" onclick="startReview()">복수전</button>` : ``}
+        <button class="main-btn" onclick="restartAll()">처음부터 다시</button>
+      </div>
+    </div>
+  `);
+}
+
+window.startReview = function(){
+  hideModal();
+  state.reviewMode = true;
+  state.stageCorrect = 0;
+  state.stageAnswered = 0;
+  state.timeLeft = 45;
+  updateHUD();
+  startStageIntro();
+}
+window.restartAll = function(){
+  hideModal();
+  showStart();
+}
+
+$("startBtn").onclick = startGame;
+$("soundBtn").onclick = ()=>{
+  state.soundOn = !state.soundOn;
+  $("soundBtn").textContent = state.soundOn ? "🔊 소리 켬" : "🔇 소리 끔";
+  if(!state.soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+};
+updateHUD();
+progressNow();
+</script>
+</body>
+</html>
